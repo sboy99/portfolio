@@ -40,19 +40,19 @@ export default function AboutPage() {
 				<Mark large n="1" />
 			</h1>
 			<p className="type-lead mt-6 text-body">
-				I'm Sagar Bera, a backend and DevOps engineer in Bengaluru. Most of what I build is the part
-				people don't see: schemas, queues, deploy pipelines and the logs you read when something
-				goes wrong.
+				I'm Sagar Bera, a backend engineer in Bengaluru. Most of what I build is the part people
+				don't see: schemas, queues, deploy pipelines and the logs you read when something goes
+				wrong.
 			</p>
 			<Para>
 				Since February 2024 I've worked at Scribble Network, where I joined as the first backend
-				hire. I moved our core data from MongoDB to PostgreSQL and our production from AWS to GCP
-				while the product stayed live.
+				hire. I split the monolith into five services, merged the Creators and Brands backends into
+				one, and moved production from AWS to GCP with zero downtime.
 				<Mark n="2" />
 			</Para>
 			<Para>
-				Before that I was at BuidlersTribe, rebuilding a Drupal site as a MERN app so the team could
-				ship features about 30% faster.
+				Before that I was at BuidlersTribe, migrating MongoDB to PostgreSQL and building the backend
+				that replaced a legacy Drupal site.
 			</Para>
 
 			<SectionHead>How I like to work</SectionHead>

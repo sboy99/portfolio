@@ -1,19 +1,18 @@
 export const siteConfig = {
 	name: "Sagar Bera",
-	title: "Sagar Bera — Backend & DevOps Engineer",
+	title: "Sagar Bera — Backend Engineer",
 	description:
-		"Backend and DevOps engineer in Bengaluru. I look after the parts of a product below the waterline: NestJS APIs, PostgreSQL, Docker and CI/CD for 50,000+ creators.",
+		"Backend engineer in Bengaluru. I look after the parts of a product below the waterline: NestJS APIs, PostgreSQL, Docker and GitHub Actions for 50,000+ creators.",
 	twitterHandle: "@0xSagar_",
 	location: "Bengaluru, India",
 	keywords: [
 		"Sagar Bera",
 		"sboy99",
 		"backend engineer",
-		"DevOps engineer",
 		"NestJS",
 		"PostgreSQL",
 		"Docker",
-		"CI/CD",
+		"GitHub Actions",
 		"GCP",
 		"Bengaluru",
 	],
@@ -23,7 +22,7 @@ export const siteConfig = {
 		width: 1200,
 		height: 630,
 		type: "image/png",
-		alt: "Sagar Bera, backend and DevOps engineer, with an ASCII ship on the waves",
+		alt: "Sagar Bera, backend engineer, with an ASCII ship on the waves",
 	},
 	email: "contact.sagarbera@gmail.com",
 	links: {
@@ -41,6 +40,6 @@ export const siteConfig = {
 	resume: {
 		path: "/sagar-bera-resume.pdf",
 		fileName: "Sagar_Bera_Resume.pdf",
-		updatedAt: "2026-09-01",
+		updatedAt: "2026-12-01",
 	},
 } as const;

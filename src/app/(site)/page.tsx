@@ -15,7 +15,7 @@ const PERSON_JSON_LD = {
 	name: siteConfig.name,
 	url: siteConfig.url,
 	image: `${siteConfig.url}/avatar.png`,
-	jobTitle: "Backend & DevOps Engineer",
+	jobTitle: "Backend Engineer",
 	worksFor: { "@type": "Organization", name: "Scribble Network" },
 	address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressCountry: "IN" },
 	email: `mailto:${siteConfig.email}`,
@@ -66,14 +66,15 @@ export default async function HomePage() {
 				<em>below the waterline.</em>
 			</h1>
 			<p className="type-lead mt-6 text-body">
-				I'm a backend and DevOps engineer at Scribble Network, where I joined as the first backend
-				hire. I own the APIs, the PostgreSQL schemas and the Docker and CI/CD setup that keep them
-				running, for products used by 50,000+ creators.
+				I'm a backend engineer at Scribble Network, where I joined as the first backend hire. I
+				designed the 5-service backend and the GCP infrastructure behind a platform used by 50,000+
+				creators.
 				<Mark n="2" />
 			</p>
 			<p className="type-lead mt-5 text-body">
-				Before that I rebuilt BuidlersTribe's Drupal site as a MERN app. Outside work I write small
-				Go tools, like a Postgres backup CLI and a systemd timer helper.
+				Before that, at BuidlersTribe, I moved MongoDB to PostgreSQL and replaced a legacy Drupal
+				backend. Outside work I write small Go tools, like a Postgres backup CLI and a systemd timer
+				helper.
 			</p>
 
 			<SectionHead>Selected work</SectionHead>

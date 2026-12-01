@@ -1,9 +1,9 @@
 {
 	"name": "Sagar Bera",
 	"handle": "sagar/sboy99",
-	"title": "Backend & DevOps Engineer",
-	"headline": "Backend and DevOps engineer. I build and run the systems behind products used by 50,000+ creators.",
-	"bio": "I'm a backend and DevOps engineer at Scribble Network. I joined as the first backend hire and work closely with the CTO, owning backend and infrastructure end to end: [[NestJS]] APIs, [[PostgreSQL]] schemas, and the [[Docker]], [[CI/CD]], and cloud setup that keeps them running. I helped move our core data from MongoDB to PostgreSQL, and what I've built now serves [[50,000+]] creators and helped one client grow AI citation share from [[2% to 20%]] in 3 months. Before that, at BuidlersTribe, I rebuilt a Drupal site on [[MERN]] and sped up feature delivery by [[30%]].",
+	"title": "Backend Engineer",
+	"headline": "Backend engineer. I design the systems behind products used by 50,000+ creators.",
+	"bio": "I'm a backend engineer with 3.5 years at early-stage startups, usually the first backend owner. I design the architecture and schemas myself, then ship through spec-driven development: small, specified issues that coding agents deliver as PRs. At Scribble Network I designed the [[5 services]] backend and GCP infrastructure behind a [[50,000+]] creator platform that has paid out [[$500,000+]], and I help hire and mentor the engineers who build on it. Before that, at BuidlersTribe, I migrated MongoDB to PostgreSQL and cut dashboard latency from ~2 s to [[under 200 ms]].",
 	"location": "Bengaluru, India",
 	"email": "contact.sagarbera@gmail.com",
 	"phone": "+91 7980406755",
@@ -25,110 +25,65 @@
 	"skills": [
 		{
 			"category": "Languages",
-			"items": ["TypeScript", "JavaScript", "Python", "GoLang", "Solidity", "SQL"]
-		},
-		{
-			"category": "Frontend",
-			"items": ["React", "Next.js", "Tailwind CSS", "React Query", "Redux", "Zustand", "Shadcn UI"]
+			"items": ["TypeScript", "JavaScript", "Python", "SQL", "Go", "Solidity"]
 		},
 		{
 			"category": "Backend",
 			"items": [
 				"Node.js",
-				"Express.js",
 				"NestJS",
-				"REST",
-				"Drizzle ORM",
-				"Prisma ORM",
+				"Express.js",
+				"FastAPI",
+				"ARQ",
+				"REST API design",
 				"TypeORM",
-				"Mongoose"
+				"Prisma",
+				"RBAC"
 			]
 		},
 		{
-			"category": "Database",
-			"items": ["PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Supabase"]
+			"category": "Databases",
+			"items": ["PostgreSQL", "MongoDB", "Redis", "Supabase"]
 		},
 		{
-			"category": "Infra and Tools",
-			"items": [
-				"AWS",
-				"GCP",
-				"Docker",
-				"GitHub Actions",
-				"Terraform",
-				"Grafana",
-				"Loki",
-				"Nginx",
-				"Heroku",
-				"Vercel",
-				"Kubernetes",
-				"Helm",
-				"Postman",
-				"Git",
-				"GitHub"
-			]
+			"category": "Cloud & DevOps",
+			"items": ["GCP", "AWS", "Docker", "GitHub Actions", "Nginx", "Terraform", "Grafana", "Loki"]
 		},
 		{
-			"category": "AI",
-			"items": ["GPT/OpenAI", "Claude/Anthropic", "Gemini/Google", "Cursor", "Claude Code"]
+			"category": "AI & agents",
+			"items": ["LangGraph", "LangChain", "Claude Code", "Cursor", "Spec-driven development"]
+		},
+		{
+			"category": "Other",
+			"items": ["React", "Next.js", "Tailwind", "Base", "Ethereum", "Sui"]
 		}
 	],
 	"experience": [
 		{
 			"company": "Scribble Network",
-			"role": "Backend & DevOps Engineer",
+			"role": "Backend Engineer (First Backend Hire)",
 			"startDate": "2024-02-01",
 			"endDate": null,
-			"summary": "Joined as the first backend hire and grew with the company. I own backend, database design, and infrastructure across Scribble's creator, brand, and ad products on [[AWS]] and [[GCP]], working closely with the CTO on key architecture decisions.",
+			"summary": "I design the architecture, own the schema, repository layer and infrastructure, and work closely with the CTO on key decisions.",
 			"highlights": [
-				"Executed the CTO-directed move of core data from MongoDB to [[PostgreSQL]] for cleaner structure and faster queries, which made new features far easier to add.",
-				"Partnered with the CTO to migrate production from [[AWS]] to [[GCP]] for better cost efficiency, keeping the product live throughout.",
-				"Automated production deployments with GitHub Actions and set up log monitoring with Loki and Grafana.",
-				"Resolved a late-night production outage in [[5–10 minutes]] (versus an estimated 1–2 hours) by using Cursor AI to speed up diagnosis and the fix.",
-				"Built Scribble for Creators ([[50,000+]] creators, [[$500,000+]] paid across [[800+]] campaigns), Scribble for Brands (Listed in Product Hunt's [[Top 3 AI Products of the Week]]), and Kili ([[250+]] daily active developers), built in [[4 days]] with Cursor AI: a public API server, an internal server, two developer integration packages, and the UI.",
-				"Built auth system from scratch: [[Magic links]] plus [[Google]] and [[X (Twitter)]] login.",
-				"Built [[Microservices]] for notifications and incoming webhooks, and a faucet that handles crypto payouts.",
-				"Built a crypto native Telegram bot that lets anyone [[send crypto]] using just a Telegram username.",
-				"Built Rabots: one-click bots that put funds into [[DeFi yield]], so beginners skip the usual research and multi-step setup.",
-				"Wrote Smart Contracts in [[Solidity]] for EVM and [[Move]] for Sui to handle prediction markets and automated trading.",
-				"Use Cursor and Claude Code every day to ship faster."
+				"Designed the split of the monolith into [[5 services]] (creators, brands, queries, notifications, payouts) and how they communicate, refined with the CTO.",
+				"Migrated production from [[AWS]] to [[GCP]] in [[under 2 days]] with zero downtime when AWS credits expired, avoiding [[~$1,200/month]]. Built a VPC with NAT, 3 Compute Engine instances and self-hosted GitHub Actions runners, then added Google's global load balancer across India and Africa.",
+				"Merged the separate Creators and Brands backends into one service and database in a week: designed the unified schema, rewrote the core service logic, removed cross-database syncing of duplicated user records, and introduced role-based access control (creator, brand, admin).",
+				"Built the payout service that has paid out [[$500,000+]] across [[800+]] campaigns on Base, Ethereum and Sui; each debit and credit is recorded in one database transaction before the transfer is sent.",
+				"Built the backend for Scribble for Brands (Product Hunt [[Top 3 AI Product of the Week]]): scheduled queries to ChatGPT, Gemini and Perplexity via multiple scraping providers and a citation-share scoring system, which tracked one client rising from [[2% to 20%]] in 3 months after a creator campaign.",
+				"Designed and deployed [[Solidity]] contracts on Base for creator-post trading and a prediction market.",
+				"Ran interviews and designed the take-home task for the second backend hire, whom I now mentor, and onboarded 2 frontend engineers to contribute to the backend."
 			],
 			"skills": [
-				"GoLang",
-				"Gin Framework",
 				"TypeScript",
-				"Solidity",
-				"Move",
-				"Node.js",
-				"Express.js",
-				"NestJs",
-				"REST",
-				"Next.js",
-				"React",
-				"Redux",
-				"React Query",
-				"Tailwind CSS",
-				"Shadcn UI",
+				"NestJS",
 				"PostgreSQL",
-				"MongoDB",
 				"Redis",
-				"BullMQ",
-				"RabbitMQ",
-				"TypeORM",
-				"DrizzleORM",
-				"Supabase",
-				"AWS",
 				"GCP",
-				"Nginx",
-				"Github Actions",
+				"AWS",
 				"Docker",
-				"Terraform",
-				"Grafana",
-				"Loki",
-				"Cursor AI",
-				"Claude AI",
-				"Postman",
-				"Vercel"
+				"GitHub Actions",
+				"Solidity"
 			]
 		},
 		{
@@ -136,25 +91,21 @@
 			"role": "Backend Engineer",
 			"startDate": "2023-05-01",
 			"endDate": "2024-02-01",
-			"summary": "Rebuilt BuidlersTribe's Drupal (LAMP) website as a [[MERN]] app, trading Drupal's limited built-in settings for a codebase we could fully customize.",
+			"summary": "Backend engineer on a three-person team replacing BuidlersTribe's legacy Drupal (LAMP) platform with a TypeScript/Express backend and a Next.js frontend.",
 			"highlights": [
-				"Led the Drupal to MERN migration, which made the product easy to customize and sped up feature delivery by [[30%]].",
-				"Used the new stack to rebrand with a cleaner, easier-to-use interface, which grew product traction and pushed daily active users up.",
-				"Deployed and ran the app on [[AWS]] behind Nginx."
+				"Migrated MongoDB to [[PostgreSQL]] in [[~2 weeks]] after a consultant's nested-questionnaire schema slowed dashboards to ~2 s, cutting latency to [[under 200 ms]]: made the case for a relational design to the tech lead, designed 16–20 tables and SQL views, flattened documents with aggregation pipelines, loaded them via TypeORM, and cut over overnight with no user impact.",
+				"Built the backend from scratch in TypeScript/Express to replace the legacy Drupal (LAMP) platform, as one of [[3 engineers]]; contributed to the Next.js frontend (state management) and deployed on AWS EC2 behind Nginx."
 			],
 			"skills": [
 				"TypeScript",
-				"Node.js",
 				"Express.js",
-				"React",
-				"Redux",
-				"Next.js",
 				"MongoDB",
-				"Mongoose",
+				"PostgreSQL",
+				"Supabase",
+				"TypeORM",
+				"Next.js",
 				"AWS",
-				"Nginx",
-				"Postman",
-				"Vercel"
+				"Nginx"
 			]
 		}
 	],
