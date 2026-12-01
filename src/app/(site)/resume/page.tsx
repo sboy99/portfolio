@@ -13,7 +13,7 @@ import { getProfileRepository } from "@/server/repositories";
 export const metadata: Metadata = pageMetadata({
 	title: "Resume",
 	description:
-		"Résumé of Sagar Bera, backend and DevOps engineer: first backend hire at Scribble Network, NestJS, PostgreSQL, Docker, CI/CD, AWS and GCP.",
+		"Résumé of Sagar Bera, backend engineer: first backend hire at Scribble Network, NestJS, PostgreSQL, Docker, GitHub Actions, AWS and GCP.",
 	path: "/resume",
 });
 
@@ -49,7 +49,7 @@ export default async function ResumePage() {
 		>
 			<h1 className="type-display">Résumé</h1>
 			<p className="type-lead mt-4 text-body">
-				Backend &amp; DevOps engineer in Bengaluru, about three years in.
+				Backend engineer in Bengaluru.
 				<Mark n="1" />
 			</p>
 			<p className="mt-4 font-mono text-[13px]">

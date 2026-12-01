@@ -1,13 +1,29 @@
 [
 	{
+		"slug": "metis",
+		"title": "Metis",
+		"summary": "Agent that turns a product idea into agent-ready work: interviews you, researches competitors, scores viability, then breaks the plan into dependency-linked Linear issues.",
+		"highlights": [
+			"Built for the Flagsmith × WeMakeDevs hackathon in a team of 2",
+			"Multi-stage LangGraph pipeline with memory",
+			"FastAPI with ARQ workers and Redis session tracking; Next.js frontend"
+		],
+		"stack": ["Python", "LangGraph", "FastAPI", "ARQ", "Redis", "Next.js", "Linear"],
+		"links": { "github": "https://github.com/nornslabs/metis/", "live": null, "demo": null },
+		"featured": false,
+		"year": 2026,
+		"origin": "Self",
+		"image": null
+	},
+	{
 		"slug": "kili-ai",
 		"title": "Kili AI",
-		"summary": "Ad marketplace that earns developers back their inference costs by showing ads while an AI agent is 'thinking'.",
+		"summary": "Ad marketplace that pays developers back their AI inference costs through ads shown while an agent thinks.",
 		"note": "30,134 ads shown, $601 in ad spend.",
 		"highlights": [
-			"Developers keep [[50%]] of net ad revenue, paid in stablecoins or through Stripe",
+			"Built the backend solo in [[4 days]]: public and internal APIs, two integration packages, Terraform",
 			"Intent-matched ads shown only during natural wait states, never over the work",
-			"One-command install for Claude Code and AI apps; [[30,134]] ads shown, [[$601]] in ad spend"
+			"Developers keep [[50%]] of net ad revenue, paid in stablecoins or through Stripe"
 		],
 		"stack": [
 			"TypeScript",
@@ -20,11 +36,7 @@
 			"GCP",
 			"Terraform"
 		],
-		"links": {
-			"github": null,
-			"live": "https://trykili.ai",
-			"demo": null
-		},
+		"links": { "github": null, "live": "https://trykili.ai", "demo": null },
 		"featured": true,
 		"year": 2026,
 		"origin": "Scribble Network",
@@ -50,11 +62,7 @@
 			"Stripe",
 			"BullMQ"
 		],
-		"links": {
-			"github": null,
-			"live": "https://brands.scribble.network/",
-			"demo": null
-		},
+		"links": { "github": null, "live": "https://brands.scribble.network/", "demo": null },
 		"featured": true,
 		"year": 2026,
 		"origin": "Scribble Network",
@@ -71,11 +79,7 @@
 			"Submit from X, Reddit, Medium, and Substack; paid on-platform"
 		],
 		"stack": ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "TypeORM", "Redis"],
-		"links": {
-			"github": null,
-			"live": "https://creators.scribble.network/",
-			"demo": null
-		},
+		"links": { "github": null, "live": "https://creators.scribble.network/", "demo": null },
 		"featured": true,
 		"year": 2025,
 		"origin": "Scribble Network",
@@ -90,11 +94,7 @@
 			"Deposits and withdrawals across Aerodrome, Curve, Morpho, and more"
 		],
 		"stack": ["TypeScript", "NestJS", "PostgreSQL", "Turnkey"],
-		"links": {
-			"github": null,
-			"live": null,
-			"demo": null
-		},
+		"links": { "github": null, "live": null, "demo": null },
 		"featured": false,
 		"year": 2024,
 		"origin": "Scribble Network",
@@ -109,11 +109,7 @@
 			"Pays creators and funds testnet wallets on Base, Monad, and Sepolia"
 		],
 		"stack": ["TypeScript", "NestJS", "ethers", "Kuru SDK"],
-		"links": {
-			"github": null,
-			"live": null,
-			"demo": null
-		},
+		"links": { "github": null, "live": null, "demo": null },
 		"featured": false,
 		"year": 2025,
 		"origin": "Scribble Network",
@@ -128,11 +124,7 @@
 			"Powers magic-link login, payout receipts, and weekly brand reports"
 		],
 		"stack": ["TypeScript", "NestJS", "Redis", "Resend", "Handlebars"],
-		"links": {
-			"github": null,
-			"live": null,
-			"demo": null
-		},
+		"links": { "github": null, "live": null, "demo": null },
 		"featured": false,
 		"year": 2025,
 		"origin": "Scribble Network",
@@ -147,11 +139,7 @@
 			"Weekly engagement and repo activity for creator scoring"
 		],
 		"stack": ["Go", "Gin", "Twitter API", "GitHub API"],
-		"links": {
-			"github": null,
-			"live": null,
-			"demo": null
-		},
+		"links": { "github": null, "live": null, "demo": null },
 		"featured": false,
 		"year": 2024,
 		"origin": "Scribble Network",
