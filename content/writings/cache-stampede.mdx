@@ -228,7 +228,7 @@ Two hundred requests and one database read. I ran it several times, and the coun
 
 What the benchmark does is simple. It makes sure a task exists, deletes its cache key, resets a counter that the repository bumps on every database read, then starts all the requests together with `Promise.all`. Afterwards it asks the server for the counter. The same script runs both modes, so the only thing that differs is whether the lock is on.
 
-One thing the numbers don't show is a drop in latency. With a 100 ms query, both runs finish in roughly the same time, around 160 to 180 ms at the median, because every request is waiting for one database read either way. The win is somewhere else: the database does 1 unit of work instead of 200. With a real database under real load, those 199 extra queries are what push everything else over the edge.
+One thing the numbers don't show is a drop in latency. With a 100 ms query, both runs finish in roughly the same time, about 160 ms at the median, because every request is waiting for one database read either way. The win is somewhere else: the database does 1 unit of work instead of 200. With a real database under real load, those 199 extra queries are what push everything else over the edge.
 
 ## Other ways to stop a stampede
 
