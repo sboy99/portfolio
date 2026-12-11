@@ -2,7 +2,7 @@
 title: The double booking problem, and how Postgres solves it
 description: Two people click "book" on the same room at the same second. Here is why the obvious code lets both through, and how one constraint in Postgres stops it for good.
 date: 2026-10-30
-topic: databases
+topic: system scaling
 tags: [system scaling, concurrency, database]
 cover: /og/double-booking.png
 featured: true
@@ -299,5 +299,6 @@ The same pattern works for anything where two things can't share a stretch of ti
 
 <CardGroup>
   <Card title="The double_booking example" href="https://github.com/sboy99/system_scaling/tree/main/double_booking" hint="github.com/sboy99/system_scaling" />
+  <Card title="Part 2: the cache stampede problem" href="/writing/cache-stampede" hint="system scaling, part 2" />
   <Card title="Postgres: exclusion constraints" href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-EXCLUSION" hint="postgresql.org" />
 </CardGroup>

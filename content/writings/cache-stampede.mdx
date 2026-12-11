@@ -1,0 +1,264 @@
+---
+title: The cache stampede problem, and how one Redis lock stops it
+description: A hot key expires and a few hundred requests all miss at once, each one running the same slow query. Here is why plain cache-aside lets them through, and how a short-lived lock in Redis lets exactly one through.
+date: 2026-12-11
+topic: system scaling
+tags: [system scaling, caching, redis, concurrency]
+---
+
+A cache is supposed to protect your database. Most of the time it does, and that is the trap: the one moment it stops protecting you is also the moment you most need it. A popular key expires, and for a few hundred milliseconds every request that wanted it goes straight to the database instead.
+
+This is **part 2** of my system scaling notes. [Part 1](/writing/double-booking) was about two requests racing for the same hotel room. This one is the same shape of problem at a different scale: many requests, one key, one slow query. The example is in [sboy99/system_scaling](https://github.com/sboy99/system_scaling/tree/main/cache_stampede), and this post covers what goes wrong, the fixes that almost work, and the small lock that closes the gap.
+
+## Cache-aside in sixty seconds
+
+If you have used a cache, you have probably written this. It is called **cache-aside**, and it is the default pattern for a reason:
+
+```ts title="the pattern everyone writes first"
+async function getTask(id: string) {
+  const cached = await redis.get(`task:${id}`);
+  if (cached) return JSON.parse(cached);          // hit: fast path
+
+  const task = await db.findTask(id);             // miss: slow path
+  if (task) await redis.set(`task:${id}`, JSON.stringify(task), "EX", 10);
+  return task;
+}
+```
+
+Look in the cache. If it is there, return it. If not, ask the database, then put the answer in the cache with a **TTL** (time to live) so it expires on its own. In the example repo the cache lives in Redis, the data in SQLite, and the endpoint is `GET /tasks/:id`.
+
+On a hit this costs one fast Redis call. On a miss it costs a database query. With one user, that is fine.
+
+## The stampede
+
+Now picture a key that everybody wants, like a home page, a product everyone is looking at, or a task id in a dashboard that refreshes every second. It is hit hundreds of times a second, and 99.9% of them are cheap hits.
+
+Then its TTL runs out.
+
+<Steps>
+  <Step title="The key expires">Redis deletes `task:42`. Nothing is wrong yet. The next request would normally just rebuild it.</Step>
+  <Step title="Everyone misses at once">While the first request is still waiting on the database, hundreds more arrive. The cache is still empty, so every one of them sees a miss.</Step>
+  <Step title="Everyone runs the same query">Each request goes to the database and asks for exactly the same row. The database does the same work hundreds of times over.</Step>
+  <Step title="The database slows down">A query that took 5 ms now queues behind hundreds of others. Responses get slower, so even more requests pile up waiting.</Step>
+  <Step title="The cache gets filled, many times">Each request finishes and writes the same value back. All that work produced one useful answer.</Step>
+</Steps>
+
+<Figure caption="one expired key, many identical database reads">
+```
+ t=0   key expires, cache is empty
+
+ req 1    --miss-->  DB   SELECT * FROM tasks WHERE id = 42
+ req 2    --miss-->  DB   SELECT * FROM tasks WHERE id = 42
+ req 3    --miss-->  DB   SELECT * FROM tasks WHERE id = 42
+ ...
+ req 200  --miss-->  DB   SELECT * FROM tasks WHERE id = 42
+
+ 200 requests  ->  200 identical queries  ->  1 row
+```
+</Figure>
+
+This is a **cache stampede**, also called a thundering herd or dog-piling. The cache did nothing wrong. It was empty at the wrong moment, and the pattern above has no way to say "someone is already fetching this, wait for them."
+
+To see it for yourself, the repo has a naive mode that turns the protection off. I made each database read take 100 ms to stand in for a real query, because SQLite on a laptop is far too quick to show anything. Then the benchmark empties one key and fires 200 requests at it together:
+
+```bash title="terminal"
+bun run dev:naive      # terminal 1: no lock
+bun run bench          # terminal 2: 200 requests at one cold key
+```
+
+```text title="naive result"
+mode      naive (no lock)
+requests  200
+db reads  200
+failures  0
+```
+
+Two hundred requests, two hundred database reads. For one row.
+
+<Buoy title="A note on the number 200">
+Bun's `fetch` keeps at most 256 requests in flight at once. Ask the benchmark for 3,000 and the naive run still reports 256 reads, because the other requests are queued on the client and only start after the cache is warm. That is a limit of the test tool, so I kept the default at 200, where the count is honest.
+</Buoy>
+
+## Fixes that almost work
+
+Each of these is a reasonable first instinct, and each one falls short in a way that is worth knowing.
+
+<AccordionGroup>
+  <Accordion title="Just use a longer TTL?">
+    A longer TTL means the stampede happens less often. It does not stop it from happening. The key still expires eventually, and when it does the same crowd arrives. You have also made the data staler for everybody in the meantime, which is a real cost.
+  </Accordion>
+  <Accordion title="A lock inside the app process?">
+    A mutex or a shared in-flight promise in your Node or Bun process works nicely, and many libraries call it **singleflight**. Within one process, a hundred misses become one database call. But production usually runs several instances behind a load balancer, and each instance has its own lock. With ten instances you get ten database reads per expiry. Better than a thousand, but the herd is still there. The lock has to live somewhere all the instances can see, and Redis is already in the picture.
+  </Accordion>
+  <Accordion title="A shared lock, but no second check?">
+    This is the one that surprised me. Suppose every miss takes a Redis lock, reads the database, writes the cache and releases the lock. Only one request holds the lock at a time, so surely that is safe? It is safe for the database load, and awful for latency. The requests take turns, and each one, once it holds the lock, reads the database again even though the previous holder already filled the cache. Two hundred requests at 100 ms each is twenty seconds of serial work. The lock needs a second check after it is taken: <Mark>is the cache still empty?</Mark>
+  </Accordion>
+</AccordionGroup>
+
+So the shape of the real fix is: a lock that is shared across instances, a re-check once you hold it, and waiters who go back to reading the cache instead of the database.
+
+## One request fetches, the rest wait
+
+Here is the whole idea in a sentence. When a key is missing, requests race for a lock on that key. The winner loads it from the database and fills the cache. Everybody else waits and then reads what the winner stored.
+
+The lock is a Redis key, and taking it is a single command:
+
+```ts title="src/lib/redis.ts"
+public async acquireLock(lockKey: string, ttl: number): Promise<string | null> {
+  const token = crypto.randomUUID();
+  const result = await this.redis.set(lockKey, token, "EX", ttl, "NX");
+  return result === "OK" ? token : null;
+}
+```
+
+- `SET … NX` means "set this only if the key does not exist." Redis runs commands one at a time, so out of a hundred simultaneous attempts exactly one gets `OK`. There is no check-then-act gap this time, because the check and the write are the same command.
+- `EX ttl` gives the lock an expiry. If the process holding it dies, the lock disappears on its own instead of blocking the key forever.
+- The value is a random **token**. It is there so that only the owner can release the lock, which matters in a moment.
+
+Releasing is a small Lua script:
+
+```ts title="src/lib/redis.ts"
+public async releaseLock(lockKey: string, token: string): Promise<boolean> {
+  const script = `
+    if redis.call("GET", KEYS[1]) == ARGV[1] then
+      return redis.call("DEL", KEYS[1])
+    end
+    return 0
+  `;
+  const result = await this.redis.eval(script, 1, lockKey, token);
+  return result === 1;
+}
+```
+
+A plain `DEL` would be dangerous. Say the holder is slow, its lock expires, and another request takes the lock. When the slow one finally finishes and calls `DEL`, it would delete somebody else's lock. The script checks that the stored token is still ours, and the check and delete happen as one atomic step on the Redis side.
+
+The loop that ties it together is in the cache class:
+
+```ts title="src/domain/tasks/cache.ts"
+while (Date.now() < deadline) {
+  const token = await this.redisService.acquireLock(lockKey, lockTtl);
+
+  if (token) {
+    try {
+      // Someone may have filled the cache between our miss and our lock.
+      const alreadyFilled = await this.getTask(id);
+      if (alreadyFilled) return alreadyFilled;
+
+      const task = await dbCall();
+      // Await the write: the lock must not be released before the cache is full.
+      if (task) await this.setTask(task);
+      return task;
+    } finally {
+      await this.redisService.releaseLock(lockKey, token);
+    }
+  }
+
+  // Jitter keeps the waiters from polling in lockstep.
+  await this.delay(pollMs + Math.random() * MAX_JITTER_MS);
+
+  const filledByWinner = await this.getTask(id);
+  if (filledByWinner) return filledByWinner;
+}
+
+throw new Error(`Timed out waiting for the cache to fill: ${lockKey}`);
+```
+
+Line by line:
+
+- **`acquireLock`** is the race. One request gets a token and the others get `null`.
+- **The second `getTask`** is the double check from the accordion above. Between "I saw a miss" and "I got the lock", another request may have finished the whole job. If so, we return its answer and never touch the database.
+- **`await this.setTask(task)`** happens before the lock is released, on purpose. If the lock were released first, the next waiter could take it, find an empty cache and read the database again.
+- **`finally`** releases the lock even if the database call throws, so a failed query cannot leave the key locked until the TTL runs out. The error itself still propagates to the caller instead of being swallowed.
+- **The waiter branch** sleeps a little, then reads the cache. As soon as the winner has written the value, every waiter returns it from Redis. The database never hears about them.
+- **The jitter** is a random few milliseconds on top of the 50 ms poll. Without it, a hundred waiters wake up at the same instant and hit Redis in a wave, which is a tiny stampede of its own.
+
+The handler stays simple. It checks the cache first, so the hot path never touches the lock at all, and only a miss goes down this route:
+
+```ts title="src/domain/tasks/handler.ts"
+async handleFindById(id: string): Promise<Task | undefined> {
+  // Early exit: a cache hit needs no lock.
+  const cTask = await this.taskCache.getTask(id);
+  if (cTask) return cTask;
+
+  const loadFromDb = () => this.taskRepository.findById(id);
+  return await this.taskCache.withNoStampede(id, loadFromDb);
+}
+```
+
+## When things go wrong
+
+A lock adds a way to fail, so it is worth walking through the cases.
+
+<AccordionGroup>
+  <Accordion title="The lock holder crashes">
+    The lock has a 10 second TTL, so Redis deletes it. The waiters keep polling, and their deadline is the lock TTL plus half a second, which is long enough to outlast a dead holder. After the lock expires, one waiter takes it and does the work. The cost is a pause of up to ten seconds for that key, and it fixes itself.
+  </Accordion>
+  <Accordion title="The database call throws">
+    The `finally` block releases the lock, and the error goes back to the caller that held it. The waiters see an empty cache and an unlocked key, so the next one takes the lock and tries again. A broken database still returns errors, but it is not hit by the whole crowd while it is down.
+  </Accordion>
+  <Accordion title="The database is slower than the lock TTL">
+    If the query takes longer than 10 seconds, the lock expires while the holder is still working, and a second request starts a second read. This is a known weakness of simple TTL locks. For a cache fill, the cost is a duplicate read, not corrupted data, which is why I'm comfortable with it here. For a lock that protects a write, I would want something stronger.
+  </Accordion>
+  <Accordion title="The key doesn't exist at all">
+    If the database returns nothing, nothing is cached, so the next request misses again and repeats the whole dance. Requests for a missing id are serialized instead of stampeding, but each one still reaches the database. Caching "not found" for a short time fixes that, and it is a topic of its own.
+  </Accordion>
+</AccordionGroup>
+
+<Lighthouse title="One Redis, one lock">
+A lock on a single Redis node is only as available as that node. If Redis is down, there is no cache either, so the whole path is already degraded. Distributed lock schemes with several Redis nodes exist, but for protecting a cache fill I think a single `SET NX EX` is the right amount of machinery.
+</Lighthouse>
+
+## Proving it
+
+The same benchmark, with the lock turned on:
+
+```bash title="terminal"
+bun run dev:protected   # terminal 1: lock on
+bun run bench           # terminal 2: 200 requests at one cold key
+```
+
+```text title="protected result"
+mode      protected (lock)
+requests  200
+db reads  1
+failures  0
+```
+
+Two hundred requests and one database read. I ran it several times, and the count was 1 every time.
+
+What the benchmark does is simple. It makes sure a task exists, deletes its cache key, resets a counter that the repository bumps on every database read, then starts all the requests together with `Promise.all`. Afterwards it asks the server for the counter. The same script runs both modes, so the only thing that differs is whether the lock is on.
+
+One thing the numbers don't show is a drop in latency. With a 100 ms query, both runs finish in roughly the same time, around 160 to 180 ms at the median, because every request is waiting for one database read either way. The win is somewhere else: the database does 1 unit of work instead of 200. With a real database under real load, those 199 extra queries are what push everything else over the edge.
+
+## Other ways to stop a stampede
+
+A lock is one answer, not the only one. Here is how it compares to the others I read about:
+
+| Technique | Idea | Trade-off |
+| --- | --- | --- |
+| **Lock + re-check** (this post) | One request rebuilds, the others wait | Waiters are delayed by one database read, and there is a lock to get wrong |
+| **Singleflight** | Same, but inside one process | No Redis needed, but one rebuild per instance |
+| **TTL jitter** | Add random seconds to each TTL so keys don't all expire together | Spreads out a thundering herd of different keys, but does nothing for one hot key |
+| **Early probabilistic refresh** (XFetch) | Each reader may refresh a bit before expiry, with rising probability | No lock and no wait, but harder to reason about |
+| **Stale-while-revalidate** | Serve the old value while one request refreshes it | No one waits, but you must accept slightly old data |
+| **Pub/sub for waiters** | Waiters subscribe instead of polling | Less polling, more moving parts |
+
+In practice these combine well. TTL jitter plus a lock is a very common pair, and stale-while-revalidate is a good fit when old data is better than slow data. I picked the lock for the example because it is the easiest one to see working, and it only needs Redis.
+
+## Wrapping up
+
+The thing I took from this is that a cache is a promise about the common case, and the interesting bugs live in the moments when the promise is broken. Here is the recipe, in the order I would apply it:
+
+1. Check the cache first, and never take a lock on a hit.
+2. On a miss, take a per-key lock with `SET NX EX` and a random token.
+3. After you get the lock, check the cache again before touching the database.
+4. Write the cache before you release the lock, and release only if the token is still yours.
+5. Let waiters poll the cache with a little jitter, and give them a deadline longer than the lock's TTL.
+
+The same shape works anywhere many callers want the same expensive result, such as report generation, a third-party API call that is rate limited, or an image resize.
+
+<CardGroup>
+  <Card title="The cache_stampede example" href="https://github.com/sboy99/system_scaling/tree/main/cache_stampede" hint="github.com/sboy99/system_scaling" />
+  <Card title="Part 1: the double booking problem" href="/writing/double-booking" hint="system scaling, part 1" />
+  <Card title="Redis: SET with NX and EX" href="https://redis.io/docs/latest/commands/set/" hint="redis.io" />
+</CardGroup>
